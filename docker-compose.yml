@@ -1,0 +1,46 @@
+services:
+  # MongoDB Database
+  mongo:
+    image: mongodb/mongodb-community-server:7.0-ubuntu2204
+    container_name: mern-mongo1
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - mern-network
+
+  # Express Backend
+  server:
+    build: ./server
+    container_name: mern-server1
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/mern_tasks
+    depends_on:
+      - mongo
+    networks:
+      - mern-network
+
+  # React Frontend
+  client:
+    build: ./client
+    container_name: mern-client1
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    networks:
+      - mern-network
+
+volumes:
+  mongo-data:
+
+networks:
+  mern-network:
+    driver: bridge
